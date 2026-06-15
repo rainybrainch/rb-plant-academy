@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RB植物アカデミー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#e6edf3;font-family:'Zen Maru Gothic',sans-serif;min-height:100vh;padding-bottom:60px}
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;700&display=swap');
+.hdr{background:linear-gradient(135deg,#0d1117,#1a2332);padding:18px 20px;border-bottom:2px solid #4CAF7D;display:flex;align-items:center;gap:12px}
+.hdr h1{font-family:'Dela Gothic One',sans-serif;font-size:1.2rem;color:#4CAF7D}
+.hdr .back-btn{background:none;border:1px solid #4CAF7D;color:#4CAF7D;padding:4px 12px;border-radius:20px;cursor:pointer;font-size:.8rem}
+.screen{display:none;padding:16px}
+.screen.active{display:block}
+.hero{text-align:center;padding:24px 16px 16px;background:linear-gradient(180deg,#0d2818,#0d1117);border-radius:12px;margin-bottom:20px}
+.hero-emoji{font-size:3rem;margin-bottom:8px}
+.hero h2{font-family:'Dela Gothic One',sans-serif;font-size:1.4rem;color:#4CAF7D;margin-bottom:6px}
+.hero p{color:#8b949e;font-size:.85rem;line-height:1.6}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-family:'Dela Gothic One',sans-serif;font-size:1.6rem;color:#4CAF7D}
+.stat-lbl{font-size:.7rem;color:#8b949e;margin-top:2px}
+.daily-tip{background:linear-gradient(135deg,#0d2818,#1a3825);border:1px solid #4CAF7D;border-radius:10px;padding:14px;margin-bottom:20px}
+.daily-tip .tip-lbl{font-size:.7rem;color:#4CAF7D;margin-bottom:6px;font-weight:bold}
+.daily-tip p{font-size:.85rem;color:#c9d1d9;line-height:1.5}
+.sec-title{font-family:'Dela Gothic One',sans-serif;font-size:1rem;color:#4CAF7D;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.course-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:14px;cursor:pointer;transition:border-color .2s}
+.course-card:hover{border-color:#4CAF7D}
+.course-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.course-emoji{font-size:2rem}
+.course-info h3{font-size:1rem;font-weight:bold;margin-bottom:3px}
+.badge{font-size:.65rem;padding:2px 8px;border-radius:10px;font-weight:bold}
+.badge-green{background:#0d2818;color:#4CAF7D;border:1px solid #4CAF7D}
+.badge-gold{background:#2a2000;color:#F5C842;border:1px solid #F5C842}
+.badge-sky{background:#0d2233;color:#5BC8E8;border:1px solid #5BC8E8}
+.course-desc{font-size:.8rem;color:#8b949e;margin-bottom:10px;line-height:1.5}
+.progress-bar{height:4px;background:#21262d;border-radius:2px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;background:#4CAF7D;transition:width .3s}
+.progress-lbl{font-size:.7rem;color:#8b949e}
+.lesson-list{border-top:1px solid #21262d;margin-top:10px;padding-top:10px}
+.lesson-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #21262d;cursor:pointer;font-size:.85rem}
+.lesson-item:last-child{border-bottom:none}
+.lesson-check{width:20px;height:20px;border-radius:50%;border:2px solid #30363d;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.7rem}
+.lesson-check.done{background:#4CAF7D;border-color:#4CAF7D;color:#0d1117}
+.lesson-title{flex:1}
+.lesson-dur{font-size:.7rem;color:#8b949e}
+.quiz-btn{width:100%;background:linear-gradient(135deg,#0d2818,#1a3825);border:2px solid #4CAF7D;color:#4CAF7D;padding:12px;border-radius:10px;cursor:pointer;font-size:.9rem;font-family:'Dela Gothic One',sans-serif;margin-top:16px}
+.lesson-hdr{background:#161b22;border-radius:10px;padding:14px;margin-bottom:16px}
+.lesson-hdr h2{font-size:1.1rem;font-weight:bold;margin-bottom:6px}
+.lesson-meta{display:flex;gap:10px;flex-wrap:wrap}
+.lesson-meta span{font-size:.75rem;color:#8b949e;background:#21262d;padding:2px 8px;border-radius:10px}
+.section-block{margin-bottom:16px}
+.info-box{background:#0d2233;border-left:3px solid #5BC8E8;border-radius:0 8px 8px 0;padding:12px;font-size:.85rem;line-height:1.6;color:#c9d1d9}
+.sec-heading{font-size:1rem;font-weight:bold;color:#4CAF7D;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.sec-heading::before{content:'';display:inline-block;width:3px;height:1em;background:#4CAF7D;border-radius:2px}
+.text-block{font-size:.85rem;line-height:1.7;color:#c9d1d9}
+.highlight-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin:10px 0}
+.highlight-box .hl-title{font-size:.8rem;font-weight:bold;color:#F5C842;margin-bottom:8px}
+.highlight-box ul{list-style:none;padding:0}
+.highlight-box li{font-size:.82rem;color:#c9d1d9;padding:4px 0;padding-left:16px;position:relative;line-height:1.5}
+.highlight-box li::before{content:'▸';position:absolute;left:0;color:#4CAF7D}
+.practice-block{background:#1a2332;border:1px solid #5BC8E8;border-radius:10px;padding:14px;margin:10px 0}
+.practice-q{font-size:.85rem;font-weight:bold;color:#5BC8E8;margin-bottom:10px;line-height:1.5}
+.reveal-btn{background:#21262d;border:1px solid #5BC8E8;color:#5BC8E8;padding:6px 16px;border-radius:20px;cursor:pointer;font-size:.8rem;margin-bottom:8px}
+.practice-a{display:none;font-size:.82rem;color:#c9d1d9;line-height:1.6;background:#0d1117;padding:10px;border-radius:6px;margin-top:8px}
+.practice-a.shown{display:block}
+.glossary-block{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin:10px 0}
+.glossary-title{font-size:.8rem;color:#F5C842;font-weight:bold;margin-bottom:8px}
+.glossary-term{margin-bottom:10px}
+.glossary-term .term{font-size:.82rem;font-weight:bold;color:#4CAF7D;margin-bottom:2px}
+.glossary-term .def{font-size:.8rem;color:#8b949e;line-height:1.5}
+.summary-block{background:linear-gradient(135deg,#0d2818,#1a3825);border:1px solid #4CAF7D;border-radius:10px;padding:14px;margin:10px 0}
+.summary-block .sum-lbl{font-size:.7rem;color:#4CAF7D;font-weight:bold;margin-bottom:6px}
+.summary-block p{font-size:.85rem;color:#c9d1d9;line-height:1.6}
+.sum-next{font-size:.78rem;color:#8b949e;margin-top:6px;font-style:italic}
+.checklist{margin:14px 0}
+.check-item{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #30363d;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:background .2s}
+.check-item.checked{background:#0d2818;border-color:#4CAF7D}
+.check-item input{width:16px;height:16px;accent-color:#4CAF7D}
+.check-label{font-size:.82rem;color:#c9d1d9}
+.complete-btn{width:100%;background:linear-gradient(135deg,#4CAF7D,#2d7a54);border:none;color:#0d1117;font-family:'Dela Gothic One',sans-serif;font-size:1rem;padding:14px;border-radius:10px;cursor:pointer;margin-top:16px}
+.complete-btn:disabled{opacity:.4;cursor:default}
+.lesson-nav{display:flex;gap:10px;margin-top:12px}
+.lesson-nav button{flex:1;background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:10px;border-radius:8px;cursor:pointer;font-size:.82rem}
+.lesson-nav button.primary{background:#4CAF7D;border-color:#4CAF7D;color:#0d1117;font-weight:bold}
+.quiz-wrap{max-width:500px;margin:0 auto}
+.quiz-q{font-size:.95rem;font-weight:bold;color:#e6edf3;margin-bottom:16px;line-height:1.5}
+.quiz-opts button{display:block;width:100%;text-align:left;background:#161b22;border:1px solid #30363d;color:#c9d1d9;padding:10px 14px;border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:.85rem;transition:border-color .15s}
+.quiz-opts button:hover{border-color:#4CAF7D}
+.quiz-opts button.correct{background:#0d2818;border-color:#4CAF7D;color:#4CAF7D}
+.quiz-opts button.wrong{background:#2a0d0d;border-color:#E8354A;color:#E8354A}
+.quiz-result{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-top:12px;font-size:.85rem;color:#c9d1d9;line-height:1.6;display:none}
+.quiz-result.shown{display:block}
+.quiz-progress{display:flex;justify-content:space-between;font-size:.75rem;color:#8b949e;margin-bottom:12px}
+.quiz-score-big{text-align:center;padding:24px;background:#161b22;border:1px solid #4CAF7D;border-radius:12px}
+.quiz-score-big .score-num{font-family:'Dela Gothic One',sans-serif;font-size:3rem;color:#4CAF7D}
+.quiz-score-big p{color:#8b949e;font-size:.85rem;margin-top:6px}
+.next-q-btn{width:100%;background:#4CAF7D;border:none;color:#0d1117;font-weight:bold;padding:10px;border-radius:8px;cursor:pointer;margin-top:12px;font-size:.9rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#4CAF7D;color:#0d1117;padding:10px 20px;border-radius:20px;font-size:.85rem;font-weight:bold;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <button class="back-btn" onclick="goHome()">← ホーム</button>
+  <h1>🌱 RB植物アカデミー</h1>
+</div>
+<div id="toast" class="toast"></div>
+
+<div id="s1" class="screen active">
+  <div style="padding:16px">
+    <div class="hero">
+      <div class="hero-emoji">🌿</div>
+      <h2>RB植物アカデミー</h2>
+      <p>植物の仕組み・育て方・植物生理学まで<br>緑を愛するすべての人のための知識の森</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="statComp">0</div><div class="stat-lbl">完了レッスン</div></div>
+      <div class="stat-card"><div class="stat-num" id="statPct">0%</div><div class="stat-lbl">進捗率</div></div>
+      <div class="stat-card"><div class="stat-num" id="statCourses">0</div><div class="stat-lbl">完了コース</div></div>
+    </div>
+    <div class="daily-tip">
+      <div class="tip-lbl">🌱 今日の植物豆知識</div>
+      <p id="dailyTipText"></p>
+    </div>
+    <button class="quiz-btn" onclick="startQuiz()">🌿 植物クイズに挑戦</button>
+    <div style="margin-top:20px">
+      <div class="sec-title">📚 コース一覧</div>
+      <div id="courseList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="s2" class="screen">
+  <div style="padding:16px">
+    <div id="lessonContent"></div>
+  </div>
+</div>
+
+<div id="s3" class="screen">
+  <div style="padding:16px">
+    <div class="sec-title">🌿 植物クイズ</div>
+    <div class="quiz-wrap" id="quizWrap"></div>
+  </div>
+</div>
+
+<script>
+const TIPS=[
+  '植物は葉の気孔から二酸化炭素を吸収し、根から水を吸い上げ、光のエネルギーで糖を合成する——これが光合成の仕組みだ。',
+  'サボテンの「棘」は葉が変化したもの。蒸散を防ぐために葉を棘に進化させ、乾燥した砂漠環境に適応した。',
+  '桜の花が春に一斉に咲くのは、冬の低温にさらされることで開花スイッチが入る「春化（バーナリゼーション）」という現象による。',
+  'バナナは草本植物（草）であり、木ではない。あの大きな「幹」のように見える部分は実は葉の付け根（葉鞘）が積み重なったもの。',
+  'ひまわりは若い頃は太陽を追って首を動かすが、成熟した後は東向きに固定される。朝日を浴びることで花を温め昆虫を呼ぶ戦略だ。',
+  '植物の根は重力の方向を感知して下に伸びる（屈重力性）。宇宙ステーションで育てた植物は根の方向が乱れることが観察されている。',
+  'マングローブは塩水の海岸に育つ特殊な植物。根から塩分を排除するか、古い葉に塩分を集めて落葉させることで塩害を防いでいる。',
+  '「カーネーション」の語源はラテン語の「肉（caro）」。もともと薄ピンクの肉色をした花だったことからその名がついた。',
+  '植物は傷つくとジャスモン酸という物質を分泌し、周囲の植物に「虫が来た！」と警告シグナルを送ることができる。',
+  '竹は世界最速の成長植物の一つ。モウソウチクは条件が良ければ1日に最大121cm成長した記録がある（約1分で1mm伸びる計算）。',
+  '蓮の花は水をはじく「超疎水性」表面を持つ。この性質は「ロータス効果」と呼ばれ、自己洗浄素材の開発にも応用されている。',
+  '松の木の年輪は1年に1本ずつ増える。年輪の幅が広い年は温暖・雨が多く、狭い年は寒冷・乾燥していたことを示す自然の記録だ。'
+];
+
+const COURSES=[
+  {
+    id:'photosyn',
+    emoji:'☀️',
+    title:'光合成と植物の生命活動',
+    desc:'植物はどうやって生きているのか。光合成・呼吸・蒸散の仕組みを科学的に理解する',
+    level:'入門',
+    badgeClass:'badge-green',
+    lessons:[
+      {
+        id:'ph-1',
+        title:'光合成の仕組み——植物のエネルギー工場',
+        duration:'12分',
+        checkItems:['光合成の化学反応式を書ける','葉緑体の役割を説明できる','光合成に必要な3つの材料を言えた'],
+        sections:[
+          {type:'info-box',content:'光合成は地球上の生命を支える最重要反応。植物が「自分で食べ物を作る」仕組みを理解すると、植物の見え方が変わります。'},
+          {type:'heading',content:'光合成とは何か——植物の食事を作る仕組み'},
+          {type:'text',content:'光合成とは植物が光エネルギーを使って、二酸化炭素（CO₂）と水（H₂O）から糖（グルコース）と酸素（O₂）を作るプロセスです。化学式で表すと「6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂」。この糖が植物の成長・花を咲かせる・実をつけるすべてのエネルギー源になります。'},
+          {type:'highlight-box',title:'光合成の3つの必須材料',items:['光エネルギー：太陽光（または人工光）がエネルギー源。葉緑体のクロロフィルが光を吸収する','二酸化炭素（CO₂）：葉の裏側の気孔から取り込まれる。空気中の約0.04%が植物の食材','水（H₂O）：根から吸収され茎を通じて葉へ届く。水分子は光で分解され酸素を放出する']},
+          {type:'text',content:'光合成は葉の細胞内の「葉緑体」という小器官で行われます。葉緑体には緑色の色素「クロロフィル（葉緑素）」が含まれ、赤と青の光を吸収（緑は反射するため葉は緑に見える）。吸収した光エネルギーでATPを作り、CO₂を固定して糖を合成します。'},
+          {type:'practice',question:'「植物は夜になると酸素を消費して二酸化炭素を出すので、寝室に植物を置くのは危険だ」という説を聞きました。これは正しいですか？科学的根拠を添えて答えてください。',answer:'基本的に「誤り」。夜間、植物は光合成できないため呼吸のみ行い微量のCO₂を排出するが、その量は人間の呼吸と比べて非常に少なく健康被害を引き起こすレベルではない。むしろ昼間は光合成で大量の酸素を放出する。ただし極めて多量の植物を密閉空間に置く極端なケースでは影響が出る可能性はある。通常の室内観葉植物は問題なし。'},
+          {type:'glossary',terms:[{term:'葉緑体（クロロプラスト）',definition:'光合成を行う植物細胞内の小器官。二重の膜で包まれ、内部のチラコイド膜にクロロフィルが埋め込まれている。1つの葉の細胞に数十〜数百個存在する。'},{term:'クロロフィル（葉緑素）',definition:'葉緑体に含まれる緑色の光合成色素。赤色光（660nm付近）と青色光（430nm付近）を吸収し、緑色光を反射するため植物は緑に見える。'},{term:'気孔',definition:'葉の表面（主に裏側）にある小さな穴。CO₂の取り込みと酸素・水蒸気の放出を担う。2つの孔辺細胞が開閉を制御し、水不足時は閉じて蒸散を防ぐ。'}]},
+          {type:'summary',content:'光合成は「光＋CO₂＋水→糖＋酸素」という地球の生命循環の基盤。植物が光を必要とする理由、緑色の理由がこれで説明できます。',nextLesson:'次は蒸散と水の移動へ'}
+        ]
+      },
+      {
+        id:'ph-2',
+        title:'蒸散・水の移動・植物の呼吸',
+        duration:'11分',
+        checkItems:['蒸散の役割を3つ説明できる','師管と道管の違いを言えた','植物の呼吸と動物の呼吸の違いがわかった'],
+        sections:[
+          {type:'info-box',content:'植物は根から葉先まで水を「ポンプなし」で届ける。その仕組みは物理と化学の合わせ技——自然界の精巧な設計です。'},
+          {type:'heading',content:'蒸散——植物の水分管理システム'},
+          {type:'text',content:'蒸散とは葉の気孔から水分が水蒸気として放散される現象です。これが植物にとって重要な3つの役割を果たします。①根からの水の吸い上げ（蒸散引力）②葉の温度調節（気化熱による冷却）③無機塩類を葉に届けるポンプとしての働き。'},
+          {type:'highlight-box',title:'水の移動経路：道管と師管',items:['道管（木部）：根で吸収した水と無機塩類を葉へ上方に輸送する。死んだ細胞が管を形成。蒸散引力で水が引き上げられる','師管（師部）：光合成で作られた糖（有機物）を葉から全身へ輸送する。生きた細胞が管を形成。上下両方向へ流れる','毛細管現象＋蒸散引力：ポンプなしで木の頂上まで水が届く植物の精巧な仕組み']},
+          {type:'text',content:'植物も動物と同じく「呼吸」を行います（細胞呼吸）。糖＋酸素→二酸化炭素＋水＋エネルギー（ATP）。昼間は光合成量＞呼吸量なのでCO₂を吸収・O₂を放出。夜は呼吸のみで逆になりますが量は少ない。光合成と呼吸を「両方する生物」が植物の特徴です。'},
+          {type:'practice',question:'砂漠に生きるサボテンはなぜ葉を持たないのでしょうか？蒸散の観点から説明してください。',answer:'蒸散は葉の気孔から行われるため、葉面積が大きいほど多くの水分を失う。砂漠では水が極めて貴重なため、葉を棘（とげ）に変化させて表面積を最小化し蒸散を激減させた。代わりに茎が肉厚に発達して光合成の場となり、茎内に大量の水を貯蔵する仕組みを持つ。棘は同時に動物から身を守る役割もある。'},
+          {type:'glossary',terms:[{term:'蒸散引力',definition:'葉の気孔から水が蒸発するとき、道管内に引張力が生じ根から水が引き上げられる力。植物が能動的なポンプなしに高さ100mを超える木のてっぺんまで水を届けられる理由。'},{term:'道管',definition:'根から葉へ水と無機塩類を一方向に輸送する管。細胞壁が木化した死んだ細胞が縦につながって中空の管を形成している。木部（木材部分）の主要構成要素。'},{term:'師管',definition:'葉で合成された糖などの有機物を全身に輸送する管。生きた師管要素と伴細胞から構成され、上下両方向へ輸送できる。師部（樹皮直下）に存在する。'}]},
+          {type:'summary',content:'植物の水の移動は「蒸散引力+毛細管現象」という物理の合わせ技。ポンプなしで数十メートルの高さまで水を届ける自然の精巧さに感動します。',nextLesson:'光合成コース完了！'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'care',
+    emoji:'🪴',
+    title:'観葉植物の育て方マスター',
+    desc:'水やり・日当たり・土・肥料。室内で植物を元気に育てるための実践的なケア知識',
+    level:'入門',
+    badgeClass:'badge-gold',
+    lessons:[
+      {
+        id:'care-1',
+        title:'水やりの科学——過不足なく与えるコツ',
+        duration:'10分',
+        checkItems:['水やりのタイミングを判断できる','根腐れの原因と防止法を説明できる','植物別の水やり頻度の違いを言えた'],
+        sections:[
+          {type:'info-box',content:'観葉植物が枯れる原因の1位は「水のやりすぎ」（根腐れ）。正しい水やりを知るだけで成功率が劇的に上がります。'},
+          {type:'heading',content:'水やりの基本——「土が乾いたら」が正解'},
+          {type:'text',content:'水やりの鉄則は「土の表面が乾いてから、鉢底から水が流れ出るまでたっぷり与える」こと。毎日少量ずつ与えるのは根が浅くなり逆効果です。植物は土が乾くことで「もっと根を伸ばそう」と根を発達させます。'},
+          {type:'highlight-box',title:'水やりタイミングの見極め方',items:['指差しチェック：土に指を第一関節まで刺して湿っていなければ水やり時','重さチェック：鉢を持ち上げて軽く感じたら乾燥のサイン','葉の状態：しおれ始めたら即水やりが必要（手遅れになる前に）','季節：夏は乾きが早く頻繁に、冬は成長が止まり少量で十分','植物の種類：サボテン・多肉は極度の乾燥を好み月1〜2回程度、熱帯系は高湿度を好む']},
+          {type:'text',content:'根腐れは「水のやりすぎ＋水はけの悪い土・鉢」が原因。過剰な水分で根が酸欠状態になり腐ります。防止法：①鉢底に穴がある鉢を使う②受け皿に水をためない③水はけの良い土（パーライト混合など）を使う④冬は水やりを減らす。'},
+          {type:'practice',question:'友人から「モンステラの葉が黄色くなってきた。水は毎日欠かさずあげている」と相談されました。原因と対処法を教えてください。',answer:'原因は「水のやりすぎ（過水）による根腐れ」の可能性が高い。葉の黄化は根腐れの典型的サイン。対処法：①水やりをすぐに止めて土を乾かす②鉢から植物を取り出して根を確認（腐った根は黒く悪臭がする）③腐った根をハサミで切り落とす④新しい清潔な土に植え替え⑤今後は土が乾いてから水を与えるサイクルに変更。毎日水やりはモンステラには過剰すぎる。'},
+          {type:'glossary',terms:[{term:'根腐れ',definition:'過剰な水やりや水はけの悪い環境で根が酸欠になり腐敗する病態。葉の黄化・しおれ・黒ずんだ茎が症状。早期発見と植え替えで救える場合もある。'},{term:'パーライト',definition:'真珠岩を高温処理した軽い白い粒。土に混ぜると通気性と排水性が大幅に改善される。根腐れ防止に効果的。通常、赤玉土との混合で使われる。'},{term:'蒸散（植物ケアの観点）',definition:'植物が葉から水分を蒸発させる現象。高温・低湿度・風の強い環境で蒸散が増加し水切れが早まる。エアコンの風が直接当たる位置は避けるべき理由はこれ。'}]},
+          {type:'summary',content:'水やりの基本は「乾燥を確認→たっぷり→完全に乾くまで待つ」のサイクル。毎日少量より、正しいタイミングでたっぷりが植物を元気にします。',nextLesson:'次は日当たりと土の選び方へ'}
+        ]
+      },
+      {
+        id:'care-2',
+        title:'日当たり・土・肥料の正しい選び方',
+        duration:'12分',
+        checkItems:['直射日光と明るい日陰の違いを説明できる','観葉植物に適した土の条件を言えた','肥料の3要素（N・P・K）を知った'],
+        sections:[
+          {type:'info-box',content:'「植物=日光が必要」は正しいが、直射日光で枯れる植物も多い。種類に合った光環境を整えることが成功の鍵です。'},
+          {type:'heading',content:'光環境——直射日光 vs 明るい日陰'},
+          {type:'text',content:'植物は大きく「直射日光が好き（陽生植物）」「明るい日陰が好き（陰生植物）」「暗くても育つ（耐陰性植物）」に分けられます。観葉植物の多くは熱帯雨林の林床原産のため「明るい日陰（直射の当たらない明るさ）」を好みます。南向き窓の1〜2m離れた場所が多くの観葉植物に最適です。'},
+          {type:'highlight-box',title:'光の強さ別・おすすめ植物',items:['直射日光OK（南向き窓辺）：サボテン・多肉植物・ハイビスカス・トマト','明るい日陰（直射なし・明るい室内）：モンステラ・ポトス・フィカス・パキラ','低光量でも育つ（北向き窓・廊下）：ポトス・サンスベリア・ZZプランツ・スパティフィラム','注意：「耐陰性」は光なしでも育つという意味ではなく、少ない光でも枯れにくいという意味']},
+          {type:'text',content:'土は植物の基盤。観葉植物用の市販培養土は多くの場合そのまま使えます。排水性を上げたい場合はパーライトを2〜3割混ぜる。肥料の三要素はN（窒素：葉・茎の成長）・P（リン：花・実・根）・K（カリウム：根の発達・病気への抵抗力）。春〜秋の成長期に液体肥料を2週間に1回が基本です。'},
+          {type:'practice',question:'「モンステラを南向きの窓辺（直射日光が当たる場所）に置いたら葉が白っぽくなってきた」という相談を受けました。何が起きていて、どう対処しますか？',answer:'「葉焼け（日焼け）」が起きている。モンステラは熱帯雨林の林床原産で直射日光が苦手。強い直射光に当たると葉のクロロフィルが破壊され白や茶色に変色する（元には戻らない）。対処法：①レースカーテンで遮光するか、窓から1〜2m離れた場所に移動する②焼けた葉は見た目が悪いが光合成はできるので無理に切らなくてよい③新しく出る葉は適切な場所では正常な緑色になる。'},
+          {type:'glossary',terms:[{term:'葉焼け',definition:'直射日光や過剰な光で葉の細胞が傷む現象。白・茶・黄色の斑点や脱色として現れる。一度焼けた部分は回復しないが、植物自体は適切な環境に移せば回復する。'},{term:'窒素（N）',definition:'肥料の三要素の一つ。葉・茎・枝などの「緑の部分」の成長に不可欠なアミノ酸・タンパク質・クロロフィルの主要構成元素。不足すると葉が黄化する。'},{term:'耐陰性',definition:'少ない光量でも枯れずに生育できる性質。光がゼロでも育てるという意味ではなく、他の植物が育たないような薄暗い環境でも生き延びられる相対的な強さを指す。'}]},
+          {type:'summary',content:'植物ケアの3本柱は「適切な光・正しい水やり・季節の肥料」。植物の原産地の環境をイメージして置き場所と水管理を考えると失敗が減ります。',nextLesson:'育て方コース完了！'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'botany',
+    emoji:'🔬',
+    title:'植物分類学入門',
+    desc:'被子植物・裸子植物・シダ・コケ……植物の進化と分類を知ると自然観察が10倍楽しくなる',
+    level:'中級',
+    badgeClass:'badge-sky',
+    lessons:[
+      {
+        id:'bt-1',
+        title:'植物の進化と分類の大枠',
+        duration:'13分',
+        checkItems:['植物の主要4グループを言えた','被子植物と裸子植物の違いを説明できる','身近な植物がどのグループか判断できる'],
+        sections:[
+          {type:'info-box',content:'植物は約5億年前に海から陸へ上陸し、多様に進化してきた。分類の大枠を知ると散歩中の植物観察が全く変わります。'},
+          {type:'heading',content:'植物4大グループ——進化の階段'},
+          {type:'text',content:'現代の植物は進化の段階に基づいて4つのグループに大別できます。①コケ植物（維管束なし・水辺に多い）②シダ植物（維管束あり・種子なし）③裸子植物（種子あり・果実なし・針葉樹が代表）④被子植物（種子を果実が包む・最も進化した・花を咲かせる）。被子植物が地球上の植物の約9割を占め、私たちの食料のほぼすべてを供給しています。'},
+          {type:'highlight-box',title:'各グループの代表植物',items:['コケ植物：スギゴケ・ゼニゴケ・ミズゴケ（泥炭の材料）。維管束なし・湿った環境のみ','シダ植物：ワラビ・ゼンマイ・イヌワラビ。維管束あり・胞子で繁殖・3億年以上前から存在','裸子植物：スギ・マツ・イチョウ・ソテツ。種子は球果（松ぼっくり等）に裸で入っている','被子植物：桜・バラ・稲・トマト・豆類。種子が子房（果実）に包まれている']},
+          {type:'text',content:'被子植物はさらに「単子葉類」と「双子葉類」に分かれます。単子葉類は葉脈が平行（イネ・トウモロコシ・チューリップ）、双子葉類は葉脈が網目状（サクラ・バラ・ダイコン）。子葉の数（種から最初に出る葉）が1枚か2枚かで区別します。'},
+          {type:'practice',question:'散歩中に「針のような細い葉・球果（松ぼっくり風の実）をつける」植物を見つけました。この植物はどのグループに属しますか？その根拠も説明してください。',answer:'裸子植物のグループ（特に針葉樹）に属する。根拠：①葉が針状（スギ・マツ・ヒノキに典型的）②種子が球果（松ぼっくり・杉の実のような構造）に入っている——これは被子植物のように果実（子房）で包まれておらず「裸の種子」を持つ裸子植物の特徴。スギ・マツ・ヒノキ・モミなどが代表例。'},
+          {type:'glossary',terms:[{term:'被子植物',definition:'種子が子房（のちに果実になる）に包まれている植物。花を咲かせて虫や風で受粉し果実を作る。地球上の植物の約90%を占め、農作物のほぼすべてがこのグループ。'},{term:'維管束',definition:'植物の茎・葉を貫く道管（水の通り道）と師管（糖の通り道）の束。維管束を持つ植物（シダ〜被子植物）は維管束なしのコケより大型になれた進化上のブレークスルー。'},{term:'胞子',definition:'シダ・コケ植物の繁殖単位。種子と異なり受精なしに新個体になれる（無性生殖）。裸子・被子植物は胞子から種子を持つ植物に進化した。'}]},
+          {type:'summary',content:'植物の進化はコケ→シダ→裸子→被子という「乾燥適応の歴史」。知識があると道端の雑草も「進化5億年の生き残り」として見えてくる。',nextLesson:'植物分類コース完了！'}
+        ]
+      }
+    ]
+  }
+];
+
+const QUIZ_POOL=[
+  {q:'光合成に必要な材料として正しいものはどれか？',opts:['酸素・水・光','二酸化炭素・水・光エネルギー','酸素・糖・光','窒素・水・光エネルギー'],ans:1,exp:'光合成の化学式：6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂。二酸化炭素と水と光エネルギーを使って糖と酸素を作る。酸素は「材料」ではなく「産物」。'},
+  {q:'植物の葉が緑色に見える理由は？',opts:['緑色の光を吸収するから','赤・青を吸収し緑を反射するから','緑色の色素を持たないから','日光を遮断するから'],ans:1,exp:'クロロフィルは赤（660nm）と青（430nm）の光を吸収してエネルギーに変え、緑色の光を反射する。反射された緑色光が目に届くため葉は緑に見える。'},
+  {q:'道管が輸送するものはどれか？',opts:['葉で作った糖を全身へ','根で吸収した水と無機塩類を葉へ','二酸化炭素を気孔へ','酸素を根へ'],ans:1,exp:'道管（木部）は根から吸い上げた水と無機塩類を上方（葉）へ一方向に輸送する。糖の輸送は師管（師部）が担当する。'},
+  {q:'観葉植物の葉が黄色くなる最も一般的な原因は？',opts:['光が多すぎる','肥料のやりすぎ','水のやりすぎ（過水）','気温が高すぎる'],ans:2,exp:'葉の黄化は根腐れ（過水）の典型的な症状。根が酸欠で機能しなくなると養分・水分が葉に届かず黄化する。過水は観葉植物が枯れる最大の原因。'},
+  {q:'被子植物と裸子植物の最大の違いは何か？',opts:['葉の形が違う','種子が果実に包まれているかどうか','花を咲かせるかどうか','維管束の有無'],ans:1,exp:'被子植物の種子は子房（のちに果実）に包まれているが、裸子植物の種子は球果（松ぼっくりなど）に「裸で」入っている。「被子＝子が覆われている」「裸子＝裸の種子」と覚えよう。'},
+  {q:'サボテンが葉を持たない主な理由は？',opts:['太陽光が強すぎるから','蒸散による水分損失を防ぐため','光合成をしないから','虫に食べられないため'],ans:1,exp:'蒸散は主に葉の気孔から起こる。砂漠では水が極めて貴重なため、葉を棘に変化させて表面積を最小化し蒸散を大幅に減らす進化を遂げた。光合成は茎（緑色）で行う。'},
+  {q:'竹は植物の分類上、何に属するか？',opts:['木（樹木）','草（草本植物）','シダ植物','裸子植物'],ans:1,exp:'竹は見た目が木のように見えるが分類上は「草本植物（イネ科）」。木は毎年太くなる「木質化」が起きるが、竹は一度出た茎（稈）が太くなることはない。世界最速成長の草の一つ。'},
+  {q:'肥料の3要素「N・P・K」の「P」が主に担う役割は？',opts:['葉・茎の成長','花・実・根の発達','根の発達と病気への抵抗力','水分の吸収'],ans:1,exp:'P（リン酸）は花・実・根の発達に重要。特に開花・結実・根の成長促進に効く。N（窒素）は葉・茎の成長、K（カリウム）は根の発達と耐病性に関与する。'}
+];
+
+let state={};
+let curLesson=null;
+let quizIdx=0;
+let quizScore=0;
+let quizAnswered=false;
+
+function save(){localStorage.setItem('rb-plant-academy',JSON.stringify(state));}
+function load(){const d=localStorage.getItem('rb-plant-academy');if(d){state=JSON.parse(d);}else{state={done:{},checks:{}};}}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function showScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goHome(){showScr('s1');renderHome();}
+function getLessonIndex(cid,lid){const c=COURSES.find(c=>c.id===cid);if(!c)return{course:null,lesson:null};const li=c.lessons.findIndex(l=>l.id===lid);return{course:c,lesson:li>=0?c.lessons[li]:null,ci:COURSES.indexOf(c),li};}
+function getTotalLessons(){return COURSES.reduce((s,c)=>s+c.lessons.length,0);}
+function getCompletedLessons(){return Object.values(state.done||{}).filter(Boolean).length;}
+function getCompletedCourses(){return COURSES.filter(c=>c.lessons.every(l=>state.done&&state.done[l.id])).length;}
+
+function renderHome(){
+  load();
+  const total=getTotalLessons(),comp=getCompletedLessons();
+  document.getElementById('statComp').textContent=comp;
+  document.getElementById('statPct').textContent=total?Math.round(comp/total*100)+'%':'0%';
+  document.getElementById('statCourses').textContent=getCompletedCourses();
+  document.getElementById('dailyTipText').textContent=TIPS[new Date().getDate()%TIPS.length];
+  const cl=document.getElementById('courseList');
+  cl.innerHTML=COURSES.map(c=>{
+    const tot=c.lessons.length,dn=c.lessons.filter(l=>state.done&&state.done[l.id]).length;
+    const pct=tot?Math.round(dn/tot*100):0;
+    return '<div class="course-card" onclick="toggleCourse(\''+c.id+'\')">'
+      +'<div class="course-head"><div class="course-emoji">'+c.emoji+'</div>'
+      +'<div class="course-info"><h3>'+c.title+'</h3><span class="badge '+c.badgeClass+'">'+c.level+'</span></div></div>'
+      +'<div class="course-desc">'+c.desc+'</div>'
+      +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'
+      +'<div class="progress-lbl">'+dn+'/'+tot+' レッスン完了</div>'
+      +'<div class="lesson-list" id="lessons-'+c.id+'" style="display:none">'
+      +c.lessons.map(l=>{const dn2=state.done&&state.done[l.id];return '<div class="lesson-item" onclick="event.stopPropagation();openLesson(\''+c.id+'\',\''+l.id+'\')">'
+        +'<div class="lesson-check'+(dn2?' done':'')+'">'+(dn2?'✓':'')+'</div>'
+        +'<div class="lesson-title">'+l.title+'</div><div class="lesson-dur">'+l.duration+'</div></div>';}).join('')
+      +'</div></div>';
+  }).join('');
+}
+
+function toggleCourse(cid){const el=document.getElementById('lessons-'+cid);el.style.display=el.style.display==='none'?'block':'none';}
+
+function openLesson(cid,lid){
+  load();
+  const {course,lesson,ci,li}=getLessonIndex(cid,lid);
+  if(!lesson)return;
+  curLesson={cid,lid,ci,li,course,lesson};
+  const checks=state.checks&&state.checks[lid]?state.checks[lid]:{};
+  let html='<div class="lesson-hdr"><h2>'+lesson.title+'</h2><div class="lesson-meta"><span>⏱ '+lesson.duration+'</span><span>📖 '+course.title+'</span></div></div>';
+  lesson.sections.forEach((sec,si)=>{
+    if(sec.type==='info-box'){html+='<div class="section-block"><div class="info-box">ℹ️ '+sec.content+'</div></div>';}
+    else if(sec.type==='heading'){html+='<div class="section-block"><div class="sec-heading">'+sec.content+'</div></div>';}
+    else if(sec.type==='text'){html+='<div class="section-block"><div class="text-block">'+sec.content+'</div></div>';}
+    else if(sec.type==='highlight-box'){html+='<div class="section-block"><div class="highlight-box"><div class="hl-title">⭐ '+sec.title+'</div><ul>'+sec.items.map(i=>'<li>'+i+'</li>').join('')+'</ul></div></div>';}
+    else if(sec.type==='practice'){html+='<div class="section-block"><div class="practice-block"><div class="practice-q">💭 実践問題：'+sec.question+'</div><button class="reveal-btn" onclick="revealAns('+si+')">解答を見る</button><div class="practice-a" id="ans-'+si+'">'+sec.answer+'</div></div></div>';}
+    else if(sec.type==='glossary'){html+='<div class="section-block"><div class="glossary-block"><div class="glossary-title">📖 用語集</div>'+sec.terms.map(t=>'<div class="glossary-term"><div class="term">'+t.term+'</div><div class="def">'+t.definition+'</div></div>').join('')+'</div></div>';}
+    else if(sec.type==='summary'){html+='<div class="section-block"><div class="summary-block"><div class="sum-lbl">✅ まとめ</div><p>'+sec.content+'</p><div class="sum-next">→ '+sec.nextLesson+'</div></div></div>';}
+  });
+  html+='<div class="checklist"><div class="sec-title">📋 習得チェック</div>'
+    +lesson.checkItems.map((item,i)=>{const chk=checks[i]||false;return '<div class="check-item'+(chk?' checked':'')+'" onclick="toggleCheck('+i+')" id="chk-'+i+'"><input type="checkbox"'+(chk?' checked':'')+' readonly> <div class="check-label">'+item+'</div></div>';}).join('')+'</div>';
+  const isDone=state.done&&state.done[lid];
+  html+='<button class="complete-btn" id="completeBtn" onclick="completeLesson()"'+(isDone?' disabled':'')+'>'+( isDone?'✅ 完了済み':'✅ このレッスンを完了する')+'</button>';
+  const allLessons=COURSES.flatMap(c=>c.lessons.map(l=>({cid:c.id,lid:l.id})));
+  const flatIdx=allLessons.findIndex(x=>x.cid===cid&&x.lid===lid);
+  html+='<div class="lesson-nav">';
+  if(flatIdx>0){const prev=allLessons[flatIdx-1];html+='<button onclick="openLesson(\''+prev.cid+'\',\''+prev.lid+'\')">← 前のレッスン</button>';}
+  if(flatIdx<allLessons.length-1){const next=allLessons[flatIdx+1];html+='<button class="primary" onclick="openLesson(\''+next.cid+'\',\''+next.lid+'\')">次のレッスン →</button>';}
+  html+='</div>';
+  document.getElementById('lessonContent').innerHTML=html;
+  showScr('s2');
+}
+
+function revealAns(si){const el=document.getElementById('ans-'+si);if(el)el.classList.add('shown');}
+function toggleCheck(i){if(!curLesson)return;const lid=curLesson.lid;if(!state.checks)state.checks={};if(!state.checks[lid])state.checks[lid]={};state.checks[lid][i]=!state.checks[lid][i];save();const el=document.getElementById('chk-'+i);if(el){el.classList.toggle('checked',state.checks[lid][i]);el.querySelector('input').checked=state.checks[lid][i];}}
+function completeLesson(){if(!curLesson)return;if(!state.done)state.done={};state.done[curLesson.lid]=true;save();showToast('レッスン完了！🌿');const btn=document.getElementById('completeBtn');if(btn){btn.textContent='✅ 完了済み';btn.disabled=true;}}
+
+function startQuiz(){quizIdx=0;quizScore=0;quizAnswered=false;showScr('s3');renderQuiz();}
+function renderQuiz(){
+  const wrap=document.getElementById('quizWrap');
+  if(quizIdx>=QUIZ_POOL.length){const pct=Math.round(quizScore/QUIZ_POOL.length*100);
+    wrap.innerHTML='<div class="quiz-score-big"><div class="score-num">'+quizScore+'/'+QUIZ_POOL.length+'</div><p>正解率 '+pct+'%'+(pct>=80?' — 植物博士！🌿':pct>=60?' — もう少し！':' — 復習しよう📚')+'</p></div><button class="next-q-btn" onclick="startQuiz()">もう一度チャレンジ</button><button class="next-q-btn" style="margin-top:8px;background:#161b22;color:#4CAF7D;border:1px solid #4CAF7D" onclick="goHome()">ホームに戻る</button>';return;}
+  const q=QUIZ_POOL[quizIdx];quizAnswered=false;
+  wrap.innerHTML='<div class="quiz-progress">問題 '+(quizIdx+1)+'/'+QUIZ_POOL.length+' &nbsp; スコア: '+quizScore+'</div><div class="quiz-q">'+q.q+'</div><div class="quiz-opts">'+q.opts.map((o,i)=>'<button onclick="answerQuiz('+i+')" id="qopt-'+i+'">'+o+'</button>').join('')+'</div><div class="quiz-result" id="qresult"></div>';
+}
+function answerQuiz(i){if(quizAnswered)return;quizAnswered=true;const q=QUIZ_POOL[quizIdx];const correct=i===q.ans;if(correct)quizScore++;document.querySelectorAll('.quiz-opts button').forEach((btn,idx)=>{if(idx===q.ans)btn.classList.add('correct');else if(idx===i&&!correct)btn.classList.add('wrong');btn.disabled=true;});const res=document.getElementById('qresult');res.innerHTML=(correct?'✅ 正解！':'❌ 不正解...')+' '+q.exp+'<button class="next-q-btn" onclick="nextQ()" style="margin-top:10px">次の問題 →</button>';res.classList.add('shown');}
+function nextQ(){quizIdx++;renderQuiz();}
+
+load();
+renderHome();
+</script>
+</body>
+</html>
